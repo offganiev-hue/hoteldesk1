@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Verify email | HotelDesk{% endblock %}
+
+{% block content %}
+    <h2>Verify email</h2>
+    <p>Enter the six-digit code. It expires in 10 minutes.</p>
+    {% if error %}
+        <p role="alert">{{ error }}</p>
+    {% endif %}
+    {% for message in messages %}
+        <p role="status">{{ message }}</p>
+    {% endfor %}
+    <form method="post" action="{% url 'verify' pk %}">
+        {% csrf_token %}
+        <label for="code">Code</label>
+        <input type="text" id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+        <button type="submit">Verify</button>
+    </form>
+    <form method="post" action="{% url 'resend_code' pk %}">
+        {% csrf_token %}
+        <button type="submit">Resend code</button>
+    </form>
+{% endblock %}
