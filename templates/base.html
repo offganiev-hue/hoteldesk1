@@ -8,8 +8,10 @@
 <body>
     <header>
         <h1>HotelDesk</h1>
+        <a href="{% url 'home' %}">Rooms</a>
         {% if user.is_authenticated %}
             <p>Username: {{ user.username }}</p>
+            <a href="{% url 'my-bookings' %}">My bookings</a>
             <a href="{% url 'profile' %}">Profile</a>
             <a href="{% url 'my-permissions' %}">My permissions</a>
             {% if perms.rooms.add_roomtype %}

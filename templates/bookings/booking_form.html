@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Book {{ room_type.name }} | HotelDesk{% endblock %}
+
+{% block content %}
+    <h2>Book {{ room_type.name }}</h2>
+    <p>{{ room_type.price_per_night }} so'm per night, up to {{ room_type.capacity }} guests. 10% off for 7 nights or more.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Book</button>
+    </form>
+    <a href="{% url 'roomtype-detail' room_type.slug %}">Back</a>
+{% endblock %}

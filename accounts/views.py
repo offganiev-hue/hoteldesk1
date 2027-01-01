@@ -13,10 +13,6 @@ from .forms import ForgotPasswordForm, ProfileForm, RegisterForm, ResetPasswordF
 from .models import EmailCode, User
 
 
-class HomeView(TemplateView):
-    template_name = 'base.html'
-
-
 def send_code(user):
     user.codes.all().delete()
     code = str(secrets.randbelow(900000) + 100000)
@@ -71,29 +67,34 @@ class UserLogOutView(LogoutView):
 
 
 def forgot_password(request):
-    form = ForgotPasswordForm(request.POST or None)
-
-    if form.is_valid():
-        user = User.objects.filter(email__iexact=form.cleaned_data['email'], is_active=True).first()
-        if user:
-            send_code(user)
-            return redirect('reset-password', user.pk)
-        form.add_error('email', 'No active user with this email.')
+    if request.method == 'POST':
+        form = ForgotPasswordForm(request.POST)
+        if form.is_valid():
+            user = User.objects.filter(email__iexact=form.cleaned_data['email'], is_active=True).first()
+            if user:
+                send_code(user)
+                return redirect('reset-password', user.pk)
+            form.add_error('email', 'No active user with this email.')
+    else:
+        form = ForgotPasswordForm()
 
     return render(request, 'accounts/forgot_password.html', {'form': form})
 
 
 def reset_password(request, pk):
     user = get_object_or_404(User, pk=pk, is_active=True)
-    form = ResetPasswordForm(request.POST or None)
 
-    if form.is_valid():
-        if user.codes.filter(code=form.cleaned_data['code']).exists():
-            user.set_password(form.cleaned_data['password1'])
-            user.save()
-            user.codes.all().delete()
-            return redirect('login')
-        form.add_error('code', 'Wrong code.')
+    if request.method == 'POST':
+        form = ResetPasswordForm(request.POST)
+        if form.is_valid():
+            if user.codes.filter(code=form.cleaned_data['code']).exists():
+                user.set_password(form.cleaned_data['password1'])
+                user.save()
+                user.codes.all().delete()
+                return redirect('login')
+            form.add_error('code', 'Wrong code.')
+    else:
+        form = ResetPasswordForm()
 
     return render(request, 'accounts/reset_password.html', {'form': form})
 

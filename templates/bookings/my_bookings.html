@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}My bookings | HotelDesk{% endblock %}
+
+{% block content %}
+    <h2>My bookings</h2>
+    <p>
+        {% if tab == 'upcoming' %}<strong>Upcoming</strong>{% else %}<a href="?tab=upcoming">Upcoming</a>{% endif %} |
+        {% if tab == 'past' %}<strong>Past</strong>{% else %}<a href="?tab=past">Past</a>{% endif %} |
+        {% if tab == 'cancelled' %}<strong>Cancelled</strong>{% else %}<a href="?tab=cancelled">Cancelled</a>{% endif %}
+    </p>
+
+    {% for booking in page_obj %}
+        <p>
+            <a href="{% url 'booking-detail' booking.code %}">{{ booking.code }}</a>:
+            {{ booking.room.room_type.name }}, room {{ booking.room.number }},
+            {{ booking.check_in|date:"d.m.Y" }} - {{ booking.check_out|date:"d.m.Y" }},
+            {{ booking.total_price }} so'm, {{ booking.get_status_display }}
+        </p>
+    {% empty %}
+        <p>No bookings here.</p>
+    {% endfor %}
+
+    {% if is_paginated %}
+        <p>
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&tab={{ tab|urlencode }}">← Previous</a>
+            {% endif %}
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&tab={{ tab|urlencode }}">Next →</a>
+            {% endif %}
+        </p>
+    {% endif %}
+{% endblock %}

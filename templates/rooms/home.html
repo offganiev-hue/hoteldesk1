@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Rooms | HotelDesk{% endblock %}
+
+{% block content %}
+    <h2>Rooms</h2>
+
+    <form method="get">
+        <label for="guests">Guests</label>
+        <input type="number" name="guests" id="guests" min="1" value="{{ request.GET.guests }}">
+
+        <label for="max_price">Max price</label>
+        <input type="number" name="max_price" id="max_price" min="0" value="{{ request.GET.max_price }}">
+
+        <label for="sort">Sort</label>
+        <select name="sort" id="sort">
+            <option value="">By name</option>
+            <option value="cheap" {% if request.GET.sort == 'cheap' %}selected{% endif %}>Cheapest</option>
+            <option value="expensive" {% if request.GET.sort == 'expensive' %}selected{% endif %}>Most expensive</option>
+            <option value="best" {% if request.GET.sort == 'best' %}selected{% endif %}>Best rated</option>
+        </select>
+
+        <button type="submit">Show</button>
+        <a href="{% url 'home' %}">Clear</a>
+    </form>
+
+    {% for room_type in page_obj %}
+        <article>
+            <img src="{{ room_type.photo.url }}" alt="{{ room_type.name }}" width="250">
+            <h3><a href="{% url 'roomtype-detail' room_type.slug %}">{{ room_type.name }}</a></h3>
+            <p>{{ room_type.price_per_night }} so'm per night</p>
+            <p>Guests: {{ room_type.capacity }} | Area: {{ room_type.area }} m²</p>
+            <p>Rating: {% if room_type.avg_rating %}{{ room_type.avg_rating|floatformat:1 }} / 5{% else %}no reviews{% endif %}</p>
+
+            {% if perms.rooms.change_roomtype %}
+                <a href="{% url 'roomtype-update' room_type.slug %}">Edit</a>
+            {% endif %}
+            {% if perms.rooms.delete_roomtype %}
+                <a href="{% url 'roomtype-delete' room_type.slug %}">Delete</a>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p>No rooms found.</p>
+    {% endfor %}
+
+    {% if is_paginated %}
+        <p>
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}&{{ query }}">← Previous</a>
+            {% endif %}
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}&{{ query }}">Next →</a>
+            {% endif %}
+        </p>
+    {% endif %}
+{% endblock %}

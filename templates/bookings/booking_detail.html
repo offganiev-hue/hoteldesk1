@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ booking.code }} | HotelDesk{% endblock %}
+
+{% block content %}
+    <h2>Booking {{ booking.code }}</h2>
+    <p>Status: {{ booking.get_status_display }}</p>
+    <p>Guest: {{ booking.guest.username }}</p>
+    <p>Room: {{ booking.room.room_type.name }}, number {{ booking.room.number }}</p>
+    <p>Dates: {{ booking.check_in|date:"d.m.Y" }} - {{ booking.check_out|date:"d.m.Y" }}</p>
+    <p>Nights: {{ booking.nights }}</p>
+    <p>Guests: {{ booking.guests }}</p>
+    <p>Price per night: {{ booking.price_per_night }} so'm</p>
+    {% if discount %}
+        <p>Discount: -{{ discount }} so'm</p>
+    {% endif %}
+    <p><strong>Total: {{ booking.total_price }} so'm</strong></p>
+    <p>Note: {{ booking.note|default:"-" }}</p>
+
+    {% for status, text in buttons.items %}
+        <form method="post" action="{% url 'booking-status' booking.code %}">
+            {% csrf_token %}
+            <input type="hidden" name="status" value="{{ status }}">
+            <button type="submit">{{ text }}</button>
+        </form>
+    {% endfor %}
+{% endblock %}
