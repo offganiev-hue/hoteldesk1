@@ -131,7 +131,8 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 AUTH_USER_MODEL = 'accounts.User'
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "views"
+LOGIN_REDIRECT_URL = "home"
+AUTHENTICATION_BACKENDS = ["accounts.backends.EmailOrUsername"]
 
 
 # Email

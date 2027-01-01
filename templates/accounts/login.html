@@ -1,10 +1,22 @@
 {% extends "base.html" %}
-{% block title %}Login | HotelDesk{% endblock title %}
+
+{% block title %}Login | HotelDesk{% endblock %}
+
 {% block content %}
-  <h2>Login</h2>
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Login</button>
-  </form>
+    <h2>Login</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% if form.errors %}<p role="alert">Wrong username, email or password.</p>{% endif %}
+        <p>
+            <label for="username">Email or username</label>
+            <input type="text" name="username" id="username" value="{{ form.username.value|default:'' }}" required>
+        </p>
+        <p>
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" required>
+        </p>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit">Login</button>
+    </form>
+    <a href="{% url 'forgot-password' %}">Forgot password?</a>
 {% endblock %}

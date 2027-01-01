@@ -10,6 +10,8 @@
         <h1>HotelDesk</h1>
         {% if user.is_authenticated %}
             <p>Username: {{ user.username }}</p>
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'my-permissions' %}">My permissions</a>
             <form action="{% url 'logout' %}" method="post">
                 {% csrf_token %}
                 <button type="submit">Logout</button>
@@ -20,9 +22,6 @@
             {% endif %}
             {% if request.resolver_match.url_name != 'register' %}
                 <a href="{% url 'register' %}">Register</a>
-            {% endif %}
-            {% if request.session.verify_user_id and request.resolver_match.url_name != 'verify' %}
-                <a href="{% url 'verify' request.session.verify_user_id %}">Verify email</a>
             {% endif %}
         {% endif %}
     </header>

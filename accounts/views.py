@@ -1,115 +1,123 @@
-from django.shortcuts import redirect, render, get_object_or_404
-import secrets
-from django.core.mail import send_mail
-from .models import User, EmailCode
-from django.views.generic import CreateView, TemplateView, View
-from django.utils import timezone
-from datetime import timedelta
 from django.contrib.auth import login
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.models import Group
 from django.contrib.auth.views import LoginView, LogoutView
+from django.core.mail import send_mail
+from django.db.models import Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
+from django.views.generic import CreateView, TemplateView, UpdateView
 
-
-def send_code(user):
-    code = str(secrets.randbelow(900000)+100000)
-    EmailCode.objects.create(code=code,user=user) 
-    send_mail(
-        subject='HotelDesk: Email confirmation',
-        message=f'here your code to  confirmation your email {code}',
-        from_email=None,
-        recipient_list=[user.email]
-    )
-
-
-class RegisterView(CreateView):
-    model = User
-    fields = ['username', 'email']
-    template_name = 'accounts/register.html'
-
-    def form_password(self, form):
-        password = self.request.POST.get('password')
-        password2 = self.request.POST.get('password2')
-
-        if not password or password != password2:
-            form.add_error(None, 'Enter the same password twice.')
-            return self.form_invalid(form)
-
-        user = form.save(commit=False)
-        user.set_password(password)
-        user.is_active = False
-        code = send_code(user)
-        user.save()
-
-        EmailCode.objects.create(user=user, code=code)
-        self.request.session['verify_user_id'] = user.pk
-        return redirect('verify', user.pk)
-
-
-class VerifyView(TemplateView):
-    template_name = 'accounts/verify.html'
-
-    def post(self, request, pk):
-        if request.session.get('verify_user_id') != pk:
-            return redirect('register')
-
-        email_code = get_object_or_404(EmailCode, user_id=pk, user__is_active=False)
-        code = request.POST.get('code', '').strip()
-
-        if timezone.now() - email_code.created_at >= timedelta(minutes=10):
-            return render(request, self.template_name, {'error': '10 minute end', 'pk': pk})
-
-        if email_code.code != code:
-            return render(request, self.template_name, {'error': 'wrong code.', 'pk': pk})
-
-        user = email_code.user
-        user.is_active = True
-        user.save()
-        email_code.delete()
-        del request.session['verify_user_id']
-        login(request, user)
-        return redirect('home')
-
-
-class ResendCodeView(View):
-    def post(self, request, pk):
-        if request.session.get('verify_user_id') != pk:
-            return redirect('register')
-        email_code = get_object_or_404(EmailCode, user_id=pk, user__is_active=False)
-
-        email_code.code = send_code(email_code.user)
-        email_code.created_at = timezone.now()
-        email_code.save()
-        return redirect('verify', pk)
-
-
-class UserLoginView(LoginView):
-    template_name = 'accounts/login.html'
+import secrets
+from .forms import ForgotPasswordForm, ProfileForm, RegisterForm, ResetPasswordForm
+from .models import EmailCode, User
 
 
 class HomeView(TemplateView):
     template_name = 'base.html'
 
 
+def send_code(user):
+    user.codes.all().delete()
+    code = str(secrets.randbelow(900000) + 100000)
+    EmailCode.objects.create(user=user, code=code)
+    send_mail('HotelDesk code', f'Your code: {code}', None, [user.email])
+
+
+class RegisterView(CreateView):
+    form_class = RegisterForm
+    template_name = 'accounts/register.html'
+
+    def form_valid(self, form):
+        user = form.save(commit=False)
+        user.set_password(form.cleaned_data['password1'])
+        user.is_active = False
+        user.save()
+        send_code(user)
+        return redirect('verify-code', user.pk)
+
+
+def verify_code(request, pk):
+    user = get_object_or_404(User, pk=pk, is_active=False, last_login=None)
+    error = None
+
+    if request.method == 'POST':
+        code = request.POST.get('code', '').strip()
+        if user.codes.filter(code=code).exists():
+            user.is_active = True
+            user.save()
+            user.groups.add(Group.objects.get(name='Guests'))
+            user.codes.all().delete()
+            login(request, user)
+            return redirect('home')
+        error = 'Wrong code.'
+
+    return render(request, 'accounts/verify.html', {'pk': pk, 'error': error})
+
+
+def resend_code(request, pk):
+    user = get_object_or_404(User, pk=pk, is_active=False, last_login=None)
+    if request.method == 'POST':
+        send_code(user)
+    return redirect('verify-code', pk)
+
+
+class UserLoginView(LoginView):
+    template_name = 'accounts/login.html'
+
+
 class UserLogOutView(LogoutView):
     next_page = 'login'
 
-class ResetView(View):
-    template_name = 'accounts/reset.html'
-    
-    
-    
-    def get(self,request):
-        return render(request,self.template_name)
-    
-    
-    
-    def post(self, request):
-        email = request.POST.get('email', '').strip()
-        user = User.objects.filter(email=email, is_active=True).first()
-        if not user:
-            error = 'no user have this email'
-            return render(request, self.template_name, {'error': error})
-        
-        send_code(user)
-        return redirect('reset', user.pk)
-    
-    
+
+def forgot_password(request):
+    form = ForgotPasswordForm(request.POST or None)
+
+    if form.is_valid():
+        user = User.objects.filter(email__iexact=form.cleaned_data['email'], is_active=True).first()
+        if user:
+            send_code(user)
+            return redirect('reset-password', user.pk)
+        form.add_error('email', 'No active user with this email.')
+
+    return render(request, 'accounts/forgot_password.html', {'form': form})
+
+
+def reset_password(request, pk):
+    user = get_object_or_404(User, pk=pk, is_active=True)
+    form = ResetPasswordForm(request.POST or None)
+
+    if form.is_valid():
+        if user.codes.filter(code=form.cleaned_data['code']).exists():
+            user.set_password(form.cleaned_data['password1'])
+            user.save()
+            user.codes.all().delete()
+            return redirect('login')
+        form.add_error('code', 'Wrong code.')
+
+    return render(request, 'accounts/reset_password.html', {'form': form})
+
+
+class ProfileView(LoginRequiredMixin, TemplateView):
+    template_name = 'accounts/profile.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        bookings = self.request.user.bookings.select_related('room__room_type')
+        finished = bookings.filter(status='checked_out')
+        context['bookings'] = bookings.order_by('-created_at')[:5]
+        context['stats'] = finished.aggregate(nights=Sum('nights'), money=Sum('total_price'))
+        return context
+
+
+class ProfileEditView(LoginRequiredMixin, UpdateView):
+    form_class = ProfileForm
+    template_name = 'accounts/profile_edit.html'
+    success_url = reverse_lazy('profile')
+
+    def get_object(self, queryset=None):
+        return self.request.user
+
+
+class MyPermissionsView(LoginRequiredMixin, TemplateView):
+    template_name = 'accounts/my_permissions.html'
