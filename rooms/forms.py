@@ -1,7 +1,7 @@
 from django import forms
 from django.utils.text import slugify
 
-from .models import RoomType
+from .models import Room, RoomType
 
 class RoomTypeForm(forms.ModelForm):
     class Meta:
@@ -29,3 +29,17 @@ class RoomTypeForm(forms.ModelForm):
         if capacity < 1 or capacity > 10:
             raise forms.ValidationError('The capacity must be between 1 and 10.')
         return capacity
+
+
+class RoomForm(forms.ModelForm):
+    class Meta:
+        model = Room
+        fields = ['number', 'room_type']
+
+    def clean_number(self):
+        number = self.cleaned_data['number']
+        if not number.isdigit() or len(number) < 3:
+            raise forms.ValidationError('The number must have 3 or 4 digits.')
+        if Room.all_objects.filter(number=number).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('This number is already used.')
+        return number

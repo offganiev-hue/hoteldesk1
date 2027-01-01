@@ -4,7 +4,7 @@
 
 {% block content %}
     <h2>Booking {{ booking.code }}</h2>
-    <p>Status: {{ booking.get_status_display }}</p>
+    <p>Status: <span class="status {{ booking.status }}">{{ booking.get_status_display }}</span></p>
     <p>Guest: {{ booking.guest.username }}</p>
     <p>Room: {{ booking.room.room_type.name }}, number {{ booking.room.number }}</p>
     <p>Dates: {{ booking.check_in|date:"d.m.Y" }} - {{ booking.check_out|date:"d.m.Y" }}</p>
@@ -24,4 +24,8 @@
             <button type="submit">{{ text }}</button>
         </form>
     {% endfor %}
+
+    {% if can_review %}
+        <p><a href="{% url 'review-create' booking.room.room_type.slug %}">⭐ Write a review</a></p>
+    {% endif %}
 {% endblock %}

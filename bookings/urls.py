@@ -7,4 +7,9 @@ urlpatterns = [
     path('my-bookings/', views.MyBookingsView.as_view(), name='my-bookings'),
     path('booking/<str:code>/', views.BookingDetailView.as_view(), name='booking-detail'),
     path('booking-status/<str:code>/', views.booking_status, name='booking-status'),
+    path('reception/', views.ReceptionView.as_view(), name='reception'),
+    path('bookings/', views.BookingListView.as_view(), name='booking-list'),
+    path('review-create/<slug:slug>/', views.ReviewCreateView.as_view(), name='review-create'),
+    path('review-delete/<int:pk>/', views.ReviewDeleteView.as_view(), name='review-delete'),
+    path('review-restore/<int:pk>/', views.review_restore, name='review-restore'),
 ]

@@ -1,8 +1,10 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <title>{% block title %}HotelDesk{% endblock title %}</title>
 </head>
 <body>
@@ -14,8 +16,14 @@
             <a href="{% url 'my-bookings' %}">My bookings</a>
             <a href="{% url 'profile' %}">Profile</a>
             <a href="{% url 'my-permissions' %}">My permissions</a>
+            {% if perms.bookings.view_all_bookings %}
+                <a href="{% url 'reception' %}">Reception</a>
+                <a href="{% url 'booking-list' %}">All bookings</a>
+                <a href="{% url 'room-board' %}">Rooms board</a>
+            {% endif %}
             {% if perms.rooms.add_roomtype %}
                 <a href="{% url 'roomtype-create' %}">+ Room type</a>
+                <a href="{% url 'trash' %}">Trash</a>
             {% endif %}
             <form action="{% url 'logout' %}" method="post">
                 {% csrf_token %}

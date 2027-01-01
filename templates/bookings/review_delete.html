@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Delete review | HotelDesk{% endblock %}
+
+{% block content %}
+    <h2>Delete this review?</h2>
+    <p>{{ object.guest.username }}, {{ object.rating }} / 5</p>
+    <p>{{ object.text|linebreaksbr }}</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Delete</button>
+    </form>
+    <a href="{% url 'roomtype-detail' object.room_type.slug %}">Cancel</a>
+{% endblock %}

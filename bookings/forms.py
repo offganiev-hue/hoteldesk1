@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from .models import Booking
+from .models import Booking, Review
 
 
 class BookingForm(forms.ModelForm):
@@ -26,3 +26,15 @@ class BookingForm(forms.ModelForm):
             elif (check_out - check_in).days > 30:
                 self.add_error('check_out', 'You can book 30 nights or less.')
         return cleaned
+
+
+class ReviewForm(forms.ModelForm):
+    class Meta:
+        model = Review
+        fields = ['rating', 'text']
+
+    def clean_text(self):
+        text = self.cleaned_data['text']
+        if len(text) < 10:
+            raise forms.ValidationError('The review must have at least 10 characters.')
+        return text

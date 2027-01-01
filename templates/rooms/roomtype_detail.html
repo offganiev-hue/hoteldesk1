@@ -31,6 +31,13 @@
     {% endif %}
 
     <h3>Reviews</h3>
+    {% if can_review %}
+        <form method="post" action="{% url 'review-create' roomtype.slug %}">
+            {% csrf_token %}
+            {{ review_form.as_p }}
+            <button type="submit">Send review</button>
+        </form>
+    {% endif %}
     {% for review in reviews %}
         <article>
             {% if review.guest.avatar %}
@@ -38,6 +45,9 @@
             {% endif %}
             <p>{{ review.guest.username }}, {{ review.created_at|date:"d.m.Y" }}, {{ review.rating }} / 5</p>
             <p>{{ review.text|linebreaksbr }}</p>
+            {% if review.guest == user or perms.bookings.delete_review %}
+                <a href="{% url 'review-delete' review.pk %}">Delete review</a>
+            {% endif %}
         </article>
     {% empty %}
         <p>No reviews yet.</p>

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Rooms board | HotelDesk{% endblock %}
+
+{% block content %}
+    <h2>Rooms board</h2>
+    {% if perms.rooms.add_room %}
+        <p><a href="{% url 'room-create' %}">+ Room</a></p>
+    {% endif %}
+
+    <h3>By room type</h3>
+    {% for room_type in room_types %}
+        <p>
+            <strong>{{ room_type.name }}:</strong>
+            {% for room in room_type.rooms.all %}
+                <span class="status {{ room.status }}">{{ room.number }} {{ room.get_status_display }}</span>
+            {% empty %}
+                no rooms
+            {% endfor %}
+        </p>
+    {% endfor %}
+
+    <h3>All rooms</h3>
+    <table>
+        <tr><th>Floor</th><th>Room</th><th>Type</th><th>Status</th><th>Guest</th><th></th></tr>
+        {% for room in room_list %}
+            <tr>
+                <td>{{ room.floor }}</td>
+                <td>{{ room.number }}</td>
+                <td>{{ room.room_type.name }}</td>
+                <td><span class="status {{ room.status }}">{{ room.get_status_display }}</span></td>
+                <td>{% for booking in stays %}{% if booking.room_id == room.pk %}{{ booking.guest.username }}{% endif %}{% endfor %}</td>
+                <td>
+                    {% if perms.rooms.change_room %}
+                        <form method="post" action="{% url 'room-status' room.pk %}">
+                            {% csrf_token %}
+                            {% if room.status == 'cleaning' %}<button type="submit" name="status" value="free">Clean ✅</button>{% endif %}
+                            {% if room.status == 'free' %}<button type="submit" name="status" value="repair">Repair</button>{% endif %}
+                            {% if room.status == 'repair' %}<button type="submit" name="status" value="free">Free</button>{% endif %}
+                        </form>
+                    {% endif %}
+                    {% if perms.rooms.add_room %}<a href="{% url 'room-update' room.pk %}">Edit</a>{% endif %}
+                    {% if perms.rooms.delete_room %}<a href="{% url 'room-delete' room.pk %}">Delete</a>{% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6">No rooms yet.</td></tr>
+        {% endfor %}
+    </table>
+{% endblock %}

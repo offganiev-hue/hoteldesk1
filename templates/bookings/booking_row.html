@@ -1,0 +1,7 @@
+<p>
+    <a href="{% url 'booking-detail' booking.code %}">{{ booking.code }}</a>:
+    {{ booking.guest.username }},
+    {{ booking.room.room_type.name }}, room {{ booking.room.number }},
+    {{ booking.check_in|date:"d.m.Y" }} - {{ booking.check_out|date:"d.m.Y" }}
+    <span class="status {{ booking.status }}">{{ booking.get_status_display }}</span>
+</p>

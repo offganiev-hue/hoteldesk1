@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Can't delete | HotelDesk{% endblock %}
+
+{% block content %}
+    <h2>You can't delete "{{ item }}" forever</h2>
+    <p>It still has rooms or bookings.</p>
+    <a href="{% url 'trash' %}">Back to the trash</a>
+{% endblock %}
