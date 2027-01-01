@@ -12,5 +12,4 @@ urlpatterns = [
     path('reset-password/<int:pk>/', views.reset_password, name='reset-password'),
     path('profile/', views.ProfileView.as_view(), name='profile'),
     path('profile-edit/', views.ProfileEditView.as_view(), name='profile-edit'),
-    path('my-permissions/', views.MyPermissionsView.as_view(), name='my-permissions'),
 ]

@@ -118,7 +118,3 @@ class ProfileEditView(LoginRequiredMixin, UpdateView):
 
     def get_object(self, queryset=None):
         return self.request.user
-
-
-class MyPermissionsView(LoginRequiredMixin, TemplateView):
-    template_name = 'accounts/my_permissions.html'

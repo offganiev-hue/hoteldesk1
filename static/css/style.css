@@ -431,6 +431,7 @@ input[type="checkbox"] {
     top: 0;
     right: 0;
     padding: 0.3rem 0.8rem;
+    background: rgb(255 255 255 / 85%);
     border-radius: 999px;
 }
 

@@ -16,7 +16,6 @@
             <a href="{% url 'home' %}" {% if page == 'home' %}aria-current="page"{% endif %}>Rooms</a>
             {% if user.is_authenticated %}
                 <a href="{% url 'my-bookings' %}" {% if page == 'my-bookings' %}aria-current="page"{% endif %}>My bookings</a>
-                <a href="{% url 'my-permissions' %}" {% if page == 'my-permissions' %}aria-current="page"{% endif %}>My permissions</a>
                 <a href="{% url 'profile' %}" {% if page == 'profile' %}aria-current="page"{% endif %}>Profile</a>
                 <form action="{% url 'logout' %}" method="post">
                     {% csrf_token %}
