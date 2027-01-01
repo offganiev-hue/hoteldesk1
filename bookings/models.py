@@ -20,6 +20,13 @@ class Booking(models.Model):
     status = models.CharField(max_length=12, choices=[('pending', 'Дар интизори тасдиқ'), ('confirmed', 'Тасдиқ шудааст'), ('checked_in', 'Меҳмон дар меҳмонхона аст'), ('checked_out', 'Меҳмон рафтааст'), ('cancelled', 'Бекор шудааст')], default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        permissions = [
+            ('view_all_bookings','can see all bookings'),
+            ('check_in_guest',"can check in and out"),
+            ('view_reports', 'can see reports'),
+        ]
 
     def save(self, *args, **kwargs):
         if self.pk is None:

@@ -91,3 +91,25 @@ class HomeView(TemplateView):
 
 class UserLogOutView(LogoutView):
     next_page = 'login'
+
+class ResetView(View):
+    template_name = 'accounts/reset.html'
+    
+    
+    
+    def get(self,request):
+        return render(request,self.template_name)
+    
+    
+    
+    def post(self, request):
+        email = request.POST.get('email', '').strip()
+        user = User.objects.filter(email=email, is_active=True).first()
+        if not user:
+            error = 'no user have this email'
+            return render(request, self.template_name, {'error': error})
+        
+        send_code(user)
+        return redirect('reset', user.pk)
+    
+    
