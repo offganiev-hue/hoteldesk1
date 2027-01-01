@@ -17,7 +17,7 @@ class Booking(models.Model):
     nights = models.PositiveSmallIntegerField(editable=False)
     price_per_night = models.PositiveIntegerField(editable=False)
     total_price = models.PositiveIntegerField(editable=False)
-    status = models.CharField(max_length=12, choices=[('pending', 'Дар интизори тасдиқ'), ('confirmed', 'Тасдиқ шудааст'), ('checked_in', 'Меҳмон дар меҳмонхона аст'), ('checked_out', 'Меҳмон рафтааст'), ('cancelled', 'Бекор шудааст')], default='pending')
+    status = models.CharField(max_length=12, choices=[('pending', 'Waiting'), ('confirmed', 'Confirmed'), ('checked_in', 'In the hotel'), ('checked_out', 'Checked out'), ('cancelled', 'Cancelled')], default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -48,9 +48,8 @@ class Review(models.Model):
     deleted_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    objects = ActiveManager()
-    all_objects = models.Manager()
-
+    objects = ActiveManager()        
+    all_objects = models.Manager()   
     def delete(self, *args, **kwargs):
         self.is_deleted = True
         self.deleted_at = timezone.now()
@@ -63,10 +62,14 @@ class Review(models.Model):
 
     def hard_delete(self):
         super().delete()
+
+    def __str__(self):
+        return self.text
+
         
 class ServiceOrder(models.Model):
     booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name='services')
-    service = models.CharField(max_length=10, choices=[('breakfast', 'Наҳорӣ'), ('transfer', 'Трансфер аз фурудгоҳ ё ба фурудгоҳ'), ('laundry', 'Шустани либос'), ('spa', 'Спа')])
+    service = models.CharField(max_length=10, choices=[('breakfast', 'Breakfast'), ('transfer', 'Airport transfer'), ('laundry', 'Laundry'), ('spa', 'Spa')])
     quantity = models.PositiveSmallIntegerField(default=1)
     price = models.PositiveIntegerField(editable=False)
     total = models.PositiveIntegerField(editable=False)
