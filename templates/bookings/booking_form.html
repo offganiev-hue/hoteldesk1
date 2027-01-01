@@ -3,12 +3,14 @@
 {% block title %}Book {{ room_type.name }} | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>Book {{ room_type.name }}</h2>
-    <p>{{ room_type.price_per_night }} so'm per night, up to {{ room_type.capacity }} guests. 10% off for 7 nights or more.</p>
-    <form method="post">
+    <h1>Book {{ room_type.name }}</h1>
+    <p>{{ room_type.price_per_night|floatformat:"0g" }} so'm per night, up to {{ room_type.capacity }} guests. 10% off for 7 nights or more.</p>
+    <form class="medium panel glass" method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Book</button>
+        <div class="actions">
+            <button type="submit">Book</button>
+            <a class="btn light" href="{% url 'roomtype-detail' room_type.slug %}">Back</a>
+        </div>
     </form>
-    <a href="{% url 'roomtype-detail' room_type.slug %}">Back</a>
 {% endblock %}

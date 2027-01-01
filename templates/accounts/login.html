@@ -1,22 +1,23 @@
 {% extends "base.html" %}
 
 {% block title %}Login | HotelDesk{% endblock %}
+{% block body %}scene{% endblock %}
 
 {% block content %}
-    <h2>Login</h2>
-    <form method="post">
+    <form class="sheet panel glass" method="post">
+        <h1>Login</h1>
         {% csrf_token %}
-        {% if form.errors %}<p role="alert">Wrong username, email or password.</p>{% endif %}
+        {% if form.errors %}<p class="alert" role="alert">Wrong username, email or password.</p>{% endif %}
         <p>
             <label for="username">Email or username</label>
-            <input type="text" name="username" id="username" value="{{ form.username.value|default:'' }}" required>
+            <input type="text" name="username" id="username" value="{{ form.username.value|default:'' }}" autocomplete="username" required>
         </p>
         <p>
             <label for="password">Password</label>
-            <input type="password" name="password" id="password" required>
+            <input type="password" name="password" id="password" autocomplete="current-password" required>
         </p>
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit">Login</button>
+        <a href="{% url 'forgot-password' %}">Forgot password?</a>
     </form>
-    <a href="{% url 'forgot-password' %}">Forgot password?</a>
 {% endblock %}

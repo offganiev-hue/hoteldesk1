@@ -3,12 +3,14 @@
 {% block title %}Delete review | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>Delete this review?</h2>
-    <p>{{ object.guest.username }}, {{ object.rating }} / 5</p>
-    <p>{{ object.text|linebreaksbr }}</p>
-    <form method="post">
+    <form class="medium panel glass" method="post">
+        <h1>Delete this review?</h1>
         {% csrf_token %}
-        <button type="submit">Delete</button>
+        <p><strong>{{ object.guest.username }}</strong> <span class="rating">★ {{ object.rating }} / 5</span></p>
+        <p>{{ object.text|linebreaksbr }}</p>
+        <div class="actions">
+            <button class="danger" type="submit">Delete</button>
+            <a class="btn light" href="{% url 'roomtype-detail' object.room_type.slug %}">Cancel</a>
+        </div>
     </form>
-    <a href="{% url 'roomtype-detail' object.room_type.slug %}">Cancel</a>
 {% endblock %}

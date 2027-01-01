@@ -1,15 +1,16 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db.models import Avg, Count, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, TemplateView
 
-from rooms.models import RoomType
+from accounts.models import User
+from rooms.models import Room, RoomType
 
-from .forms import BookingForm, ReviewForm
-from .models import Booking, Review
+from .forms import BookingForm, ReviewForm, ServiceOrderForm
+from .models import Booking, Review, ServiceOrder
 
 
 class BookingCreateView(PermissionRequiredMixin, CreateView):
@@ -89,21 +90,31 @@ def can_review(user, room_type):
     return stayed and not written
 
 
+def get_bookings(user):
+    bookings = Booking.objects.select_related('guest', 'room__room_type')
+    if user.has_perm('bookings.view_all_bookings'):
+        return bookings
+    return bookings.filter(guest=user)
+
+
 class BookingDetailView(LoginRequiredMixin, DetailView):
     template_name = 'bookings/booking_detail.html'
     slug_field = 'code'
     slug_url_kwarg = 'code'
 
     def get_queryset(self):
-        bookings = Booking.objects.select_related('guest', 'room__room_type')
-        if self.request.user.has_perm('bookings.view_all_bookings'):
-            return bookings
-        return bookings.filter(guest=self.request.user)
+        return get_bookings(self.request.user)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         booking = self.object
-        context['discount'] = booking.nights * booking.price_per_night - booking.total_price
+        services_total = booking.services.aggregate(total=Sum('total'))['total'] or 0
+        context['room_price'] = booking.nights * booking.price_per_night
+        context['discount'] = context['room_price'] - booking.total_price
+        context['services'] = booking.services.order_by('created_at')
+        context['services_total'] = services_total
+        context['to_pay'] = booking.total_price + services_total
+        context['service_form'] = ServiceOrderForm()
         context['buttons'] = get_buttons(self.request.user, booking)
         if booking.status == 'checked_out':
             context['can_review'] = can_review(self.request.user, booking.room.room_type)
@@ -128,8 +139,46 @@ def booking_status(request, code):
         elif status == 'checked_out':
             booking.room.status = 'cleaning'
             booking.room.save()
+            return redirect('booking-bill', code)
 
     return redirect('booking-detail', code)
+
+
+class BillView(BookingDetailView):
+    template_name = 'bookings/booking_bill.html'
+
+
+@login_required
+@permission_required('bookings.add_serviceorder', raise_exception=True)
+def service_add(request, code):
+    booking = get_object_or_404(get_bookings(request.user), code=code)
+
+    if request.method == 'POST':
+        form = ServiceOrderForm(request.POST)
+        if form.is_valid():
+            if booking.status == 'checked_in':
+                form.instance.booking = booking
+                form.instance.added_by = request.user
+                form.save()
+                return redirect('booking-detail', code)
+            form.add_error(None, 'You can add services only during the stay.')
+        return render(request, 'bookings/service_form.html', {'form': form, 'booking': booking})
+
+    return redirect('booking-detail', code)
+
+
+@login_required
+@permission_required('bookings.delete_serviceorder', raise_exception=True)
+def service_delete(request, pk):
+    service = get_object_or_404(ServiceOrder, pk=pk)
+    booking = service.booking
+
+    if request.method == 'POST':
+        if booking.status != 'checked_in':
+            return render(request, '403.html', status=403)
+        service.delete()
+
+    return redirect('booking-detail', booking.code)
 
 
 class ReceptionView(PermissionRequiredMixin, TemplateView):
@@ -227,3 +276,56 @@ def review_restore(request, pk):
     if request.method == 'POST':
         review.restore()
     return redirect('trash')
+
+
+def percent(part, total):
+    if total == 0:
+        return 0
+    return round(part * 100 / total)
+
+
+class ReportsView(PermissionRequiredMixin, TemplateView):
+    template_name = 'bookings/reports.html'
+    permission_required = 'bookings.view_reports'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        today = timezone.localdate()
+
+        context['rooms_count'] = Room.objects.count()
+        context['occupied_count'] = Room.objects.filter(status='occupied').count()
+        context['occupancy'] = percent(context['occupied_count'], context['rooms_count'])
+
+        month = Booking.objects.filter(status='checked_out', check_out__year=today.year, check_out__month=today.month)
+        context['month_money'] = month.aggregate(money=Sum('total_price'))['money'] or 0
+
+        statuses = Booking.objects.values('status').annotate(count=Count('id')).order_by('status')
+        for row in statuses:
+            row['name'] = Booking(status=row['status']).get_status_display()
+        context['statuses'] = statuses
+        cancelled = Booking.objects.filter(status='cancelled').count()
+        context['cancel_rate'] = percent(cancelled, Booking.objects.count())
+
+        finished = Q(rooms__bookings__status='checked_out')
+        room_types = RoomType.objects.annotate(
+            bookings_count=Count('rooms__bookings'),
+            nights=Sum('rooms__bookings__nights', filter=finished),
+            money=Sum('rooms__bookings__total_price', filter=finished),
+        ).order_by('name')
+        ratings = {}
+        for row in Review.objects.values('room_type').annotate(avg=Avg('rating')):
+            ratings[row['room_type']] = row['avg']
+        for room_type in room_types:
+            room_type.avg_rating = ratings.get(room_type.pk)
+        context['room_types'] = room_types
+
+        context['top_guests'] = User.objects.annotate(
+            nights=Sum('bookings__nights', filter=Q(bookings__status='checked_out'))
+        ).filter(nights__gt=0).order_by('-nights')[:5]
+
+        orders = ServiceOrder.objects.filter(created_at__year=today.year, created_at__month=today.month)
+        services = orders.values('service').annotate(money=Sum('total')).order_by('service')
+        for row in services:
+            row['name'] = ServiceOrder(service=row['service']).get_service_display()
+        context['services'] = services
+        return context

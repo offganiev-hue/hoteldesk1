@@ -3,35 +3,49 @@
 {% block title %}Profile | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>Profile</h2>
-    {% if user.avatar %}
-        <img src="{{ user.avatar.url }}" alt="Avatar" width="120">
-    {% else %}
-        <p>No avatar</p>
-    {% endif %}
-    <p>Username: {{ user.username }}</p>
-    <p>Name: {{ user.get_full_name|default:"-" }}</p>
-    <p>Email: {{ user.email }}</p>
-    <p>Phone: {{ user.phone|default:"-" }}</p>
-    <p>Groups: {% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% empty %}no groups{% endfor %}</p>
-    <a href="{% url 'profile-edit' %}">Edit profile</a>
+    <section class="panel glass">
+        <div class="title">
+            <div class="person">
+                {% if user.avatar %}
+                    <img class="avatar big" src="{{ user.avatar.url }}" alt="Avatar">
+                {% else %}
+                    <span class="avatar big" aria-hidden="true">{{ user.username|first|upper }}</span>
+                {% endif %}
+                <h1>{{ user.username }}</h1>
+            </div>
+            <a class="btn light" href="{% url 'profile-edit' %}">Edit profile</a>
+        </div>
+        <dl class="facts">
+            <div><dt>Name</dt><dd>{{ user.get_full_name|default:"-" }}</dd></div>
+            <div><dt>Email</dt><dd>{{ user.email }}</dd></div>
+            <div><dt>Phone</dt><dd>{{ user.phone|default:"-" }}</dd></div>
+            <div><dt>Groups</dt><dd>{% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% empty %}no groups{% endfor %}</dd></div>
+        </dl>
+    </section>
 
     {% if perms.bookings.add_booking %}
-        <h3>My stays</h3>
-        <p>Nights in the hotel: {{ stats.nights|default:0 }}</p>
-        <p>Money spent: {{ stats.money|default:0 }} so'm</p>
-
-        <h3>My last bookings</h3>
-        <ul>
-            {% for booking in bookings %}
-                <li>
-                    <a href="{% url 'booking-detail' booking.code %}">{{ booking.code }}</a>: {{ booking.room.room_type.name }}, room {{ booking.room.number }},
-                    {{ booking.check_in|date:"d.m.Y" }} - {{ booking.check_out|date:"d.m.Y" }},
-                    {{ booking.get_status_display }}
-                </li>
-            {% empty %}
-                <li>No bookings yet.</li>
-            {% endfor %}
-        </ul>
+        <div class="numbers">
+            <section class="panel glass"><h2>Nights in the hotel</h2><p class="figure">{{ stats.nights|default:0 }}</p></section>
+            <section class="panel glass"><h2>Money spent</h2><p class="figure">{{ stats.money|default:0|floatformat:"0g" }} so'm</p></section>
+        </div>
+        <section class="panel glass">
+            <h2>My last bookings</h2>
+            <div class="rows">
+                {% for booking in bookings %}
+                    <div class="row">
+                        <div class="booking">
+                            <span class="door">{{ booking.room.number }}</span>
+                            <div>
+                                <a href="{% url 'booking-detail' booking.code %}">{{ booking.code }}</a>
+                                <p class="muted">{{ booking.room.room_type.name }}, {{ booking.check_in|date:"d.m.Y" }} - {{ booking.check_out|date:"d.m.Y" }}</p>
+                            </div>
+                        </div>
+                        <span class="status {{ booking.status }}">{{ booking.get_status_display }}</span>
+                    </div>
+                {% empty %}
+                    <p class="muted">No bookings yet.</p>
+                {% endfor %}
+            </div>
+        </section>
     {% endif %}
 {% endblock %}

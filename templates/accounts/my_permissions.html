@@ -3,37 +3,47 @@
 {% block title %}My permissions | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>My permissions</h2>
-    <p>Superuser: {% if user.is_superuser %}✅{% else %}❌{% endif %}</p>
-    <p>Staff: {% if user.is_staff %}✅{% else %}❌{% endif %}</p>
-    <p>My groups: {% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% empty %}no groups{% endfor %}</p>
-
-    <h3>What I can do on this site</h3>
-    <table>
-        <tr><th>Action</th><th>Me</th></tr>
-        <tr><td>Book a room</td><td>{% if perms.bookings.add_booking %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Write a review</td><td>{% if perms.bookings.add_review %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Add a service</td><td>{% if perms.bookings.add_serviceorder %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Remove a service</td><td>{% if perms.bookings.delete_serviceorder %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>See all bookings</td><td>{% if perms.bookings.view_all_bookings %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Confirm or reject a booking</td><td>{% if perms.bookings.change_booking %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Check guests in and out</td><td>{% if perms.bookings.check_in_guest %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Change a room status</td><td>{% if perms.rooms.change_room %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Add a room type</td><td>{% if perms.rooms.add_roomtype %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Change a room type</td><td>{% if perms.rooms.change_roomtype %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Delete a room type</td><td>{% if perms.rooms.delete_roomtype %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Add a room</td><td>{% if perms.rooms.add_room %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Delete a room</td><td>{% if perms.rooms.delete_room %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>Delete any review</td><td>{% if perms.bookings.delete_review %}✅{% else %}❌{% endif %}</td></tr>
-        <tr><td>See reports</td><td>{% if perms.bookings.view_reports %}✅{% else %}❌{% endif %}</td></tr>
-    </table>
-
-    <h3>All my permissions</h3>
-    <ul>
-        {% for permission in user.get_all_permissions %}
-            <li>{{ permission }}</li>
-        {% empty %}
-            <li>No permissions.</li>
-        {% endfor %}
-    </ul>
+    <h1>My permissions</h1>
+    <div class="split">
+        <section class="panel glass">
+            <h2>What I can do on this site</h2>
+            <table>
+                <tr><th>Action</th><th>Me</th></tr>
+                <tr><td>Book a room</td><td>{% if perms.bookings.add_booking %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Write a review</td><td>{% if perms.bookings.add_review %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Add a service</td><td>{% if perms.bookings.add_serviceorder %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Remove a service</td><td>{% if perms.bookings.delete_serviceorder %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>See all bookings</td><td>{% if perms.bookings.view_all_bookings %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Confirm or reject a booking</td><td>{% if perms.bookings.change_booking %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Check guests in and out</td><td>{% if perms.bookings.check_in_guest %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Change a room status</td><td>{% if perms.rooms.change_room %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Add a room type</td><td>{% if perms.rooms.add_roomtype %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Change a room type</td><td>{% if perms.rooms.change_roomtype %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Delete a room type</td><td>{% if perms.rooms.delete_roomtype %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Add a room</td><td>{% if perms.rooms.add_room %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Delete a room</td><td>{% if perms.rooms.delete_room %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>Delete any review</td><td>{% if perms.bookings.delete_review %}✅{% else %}❌{% endif %}</td></tr>
+                <tr><td>See reports</td><td>{% if perms.bookings.view_reports %}✅{% else %}❌{% endif %}</td></tr>
+            </table>
+        </section>
+        <div class="stack">
+            <section class="panel glass">
+                <dl class="facts">
+                    <div><dt>Superuser</dt><dd>{% if user.is_superuser %}✅{% else %}❌{% endif %}</dd></div>
+                    <div><dt>Staff</dt><dd>{% if user.is_staff %}✅{% else %}❌{% endif %}</dd></div>
+                    <div><dt>My groups</dt><dd>{% for group in user.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% empty %}no groups{% endfor %}</dd></div>
+                </dl>
+            </section>
+            <section class="panel glass">
+                <h2>All my permissions</h2>
+                <div class="rows">
+                    {% for permission in user.get_all_permissions %}
+                        <div class="row">{{ permission }}</div>
+                    {% empty %}
+                        <p class="muted">No permissions.</p>
+                    {% endfor %}
+                </div>
+            </section>
+        </div>
+    </div>
 {% endblock %}

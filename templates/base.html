@@ -4,40 +4,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <title>{% block title %}HotelDesk{% endblock title %}</title>
 </head>
-<body>
-    <header>
-        <h1>HotelDesk</h1>
-        <a href="{% url 'home' %}">Rooms</a>
-        {% if user.is_authenticated %}
-            <p>Username: {{ user.username }}</p>
-            <a href="{% url 'my-bookings' %}">My bookings</a>
-            <a href="{% url 'profile' %}">Profile</a>
-            <a href="{% url 'my-permissions' %}">My permissions</a>
+<body class="{% block body %}{% endblock %}">
+    {% with page=request.resolver_match.url_name %}
+    <header class="bar glass">
+        <a class="logo" href="{% url 'home' %}">HotelDesk</a>
+        <nav aria-label="Main">
+            <a href="{% url 'home' %}" {% if page == 'home' %}aria-current="page"{% endif %}>Rooms</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'my-bookings' %}" {% if page == 'my-bookings' %}aria-current="page"{% endif %}>My bookings</a>
+                <a href="{% url 'my-permissions' %}" {% if page == 'my-permissions' %}aria-current="page"{% endif %}>My permissions</a>
+                <a href="{% url 'profile' %}" {% if page == 'profile' %}aria-current="page"{% endif %}>Profile</a>
+                <form action="{% url 'logout' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit">Logout</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" {% if page == 'login' %}aria-current="page"{% endif %}>Login</a>
+                <a href="{% url 'register' %}" {% if page == 'register' %}aria-current="page"{% endif %}>Register</a>
+            {% endif %}
+        </nav>
+    </header>
+    {% if perms.bookings.view_all_bookings or perms.rooms.add_roomtype or perms.bookings.view_reports %}
+        <nav class="side glass" aria-label="Staff">
             {% if perms.bookings.view_all_bookings %}
-                <a href="{% url 'reception' %}">Reception</a>
-                <a href="{% url 'booking-list' %}">All bookings</a>
-                <a href="{% url 'room-board' %}">Rooms board</a>
+                <a href="{% url 'reception' %}" {% if page == 'reception' %}aria-current="page"{% endif %}>Reception</a>
+                <a href="{% url 'booking-list' %}" {% if page == 'booking-list' %}aria-current="page"{% endif %}>All bookings</a>
+                <a href="{% url 'room-board' %}" {% if page == 'room-board' %}aria-current="page"{% endif %}>Rooms board</a>
             {% endif %}
             {% if perms.rooms.add_roomtype %}
-                <a href="{% url 'roomtype-create' %}">+ Room type</a>
-                <a href="{% url 'trash' %}">Trash</a>
+                <a href="{% url 'roomtype-create' %}" {% if page == 'roomtype-create' %}aria-current="page"{% endif %}>+ Room type</a>
+                <a href="{% url 'trash' %}" {% if page == 'trash' %}aria-current="page"{% endif %}>Trash</a>
             {% endif %}
-            <form action="{% url 'logout' %}" method="post">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        {% else %}
-            {% if request.resolver_match.url_name != 'login' %}
-                <a href="{% url 'login' %}">Login</a>
+            {% if perms.bookings.view_reports %}
+                <a href="{% url 'reports' %}" {% if page == 'reports' %}aria-current="page"{% endif %}>Reports</a>
             {% endif %}
-            {% if request.resolver_match.url_name != 'register' %}
-                <a href="{% url 'register' %}">Register</a>
-            {% endif %}
-        {% endif %}
-    </header>
+        </nav>
+    {% endif %}
+    {% endwith %}
     <main>
         {% block content %}{% endblock content %}
     </main>

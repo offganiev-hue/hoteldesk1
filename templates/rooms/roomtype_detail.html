@@ -3,53 +3,74 @@
 {% block title %}{{ roomtype.name }} | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>{{ roomtype.name }}</h2>
-    <img src="{{ roomtype.photo.url }}" alt="{{ roomtype.name }}" width="500">
-    <p>{{ roomtype.description|linebreaksbr }}</p>
-    <p>Price: {{ roomtype.price_per_night }} so'm per night</p>
-    <p>Guests: {{ roomtype.capacity }}</p>
-    <p>Area: {{ roomtype.area }} m²</p>
-    <p>Rooms of this type: {{ rooms_count }}</p>
-    <p>Rating: {% if avg_rating %}{{ avg_rating|floatformat:1 }} / 5{% else %}no reviews{% endif %}</p>
+    <div class="title">
+        <h1>{{ roomtype.name }}</h1>
+        <div class="actions">
+            {% if perms.rooms.change_roomtype %}<a class="btn light small" href="{% url 'roomtype-update' roomtype.slug %}">Edit</a>{% endif %}
+            {% if perms.rooms.delete_roomtype %}<a class="btn danger small" href="{% url 'roomtype-delete' roomtype.slug %}">Delete</a>{% endif %}
+        </div>
+    </div>
 
-    {% if perms.rooms.change_roomtype %}
-        <a href="{% url 'roomtype-update' roomtype.slug %}">Edit</a>
-    {% endif %}
-    {% if perms.rooms.delete_roomtype %}
-        <a href="{% url 'roomtype-delete' roomtype.slug %}">Delete</a>
-    {% endif %}
+    <div class="split">
+        <div class="stack">
+            <img class="cover" src="{{ roomtype.photo.url }}" alt="{{ roomtype.name }}">
 
-    {% if perms.bookings.add_booking %}
-        <h3>Book this room</h3>
-        <form method="post" action="{% url 'booking-create' roomtype.slug %}">
-            {% csrf_token %}
-            {{ form.as_p }}
-            <button type="submit">Book</button>
-        </form>
-    {% elif not user.is_authenticated %}
-        <p><a href="{% url 'login' %}?next={{ request.path }}">Login to book</a></p>
-    {% endif %}
+            <section class="panel glass">
+                <p>{{ roomtype.description|linebreaksbr }}</p>
+                <dl class="facts">
+                    <div><dt>Guests</dt><dd>{{ roomtype.capacity }}</dd></div>
+                    <div><dt>Area</dt><dd>{{ roomtype.area }} m²</dd></div>
+                    <div><dt>Rooms of this type</dt><dd>{{ rooms_count }}</dd></div>
+                    <div><dt>Rating</dt><dd>{% if avg_rating %}<span class="rating">★ {{ avg_rating|floatformat:1 }} / 5</span>{% else %}no reviews{% endif %}</dd></div>
+                </dl>
+            </section>
+        </div>
 
-    <h3>Reviews</h3>
-    {% if can_review %}
-        <form method="post" action="{% url 'review-create' roomtype.slug %}">
-            {% csrf_token %}
-            {{ review_form.as_p }}
-            <button type="submit">Send review</button>
-        </form>
-    {% endif %}
-    {% for review in reviews %}
-        <article>
-            {% if review.guest.avatar %}
-                <img src="{{ review.guest.avatar.url }}" alt="{{ review.guest.username }}" width="40">
+        <aside class="panel glass sticky">
+            <p class="figure">{{ roomtype.price_per_night|floatformat:"0g" }} so'm</p>
+            <p class="muted">per night</p>
+            {% if perms.bookings.add_booking %}
+                <form class="fields" method="post" action="{% url 'booking-create' roomtype.slug %}">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit">Book</button>
+                </form>
+            {% elif not user.is_authenticated %}
+                <div class="actions"><a class="btn" href="{% url 'login' %}?next={{ request.path }}">Login to book</a></div>
             {% endif %}
-            <p>{{ review.guest.username }}, {{ review.created_at|date:"d.m.Y" }}, {{ review.rating }} / 5</p>
-            <p>{{ review.text|linebreaksbr }}</p>
-            {% if review.guest == user or perms.bookings.delete_review %}
-                <a href="{% url 'review-delete' review.pk %}">Delete review</a>
-            {% endif %}
-        </article>
-    {% empty %}
-        <p>No reviews yet.</p>
-    {% endfor %}
+        </aside>
+    </div>
+
+    <section class="panel glass">
+        <h2>Reviews</h2>
+        {% if can_review %}
+            <form class="fields" method="post" action="{% url 'review-create' roomtype.slug %}">
+                {% csrf_token %}
+                {{ review_form.as_p }}
+                <button type="submit">Send review</button>
+            </form>
+        {% endif %}
+        <div class="rows">
+            {% for review in reviews %}
+                <article class="row">
+                    <div class="booking">
+                        {% if review.guest.avatar %}
+                            <img class="avatar" src="{{ review.guest.avatar.url }}" alt="">
+                        {% else %}
+                            <span class="avatar" aria-hidden="true">{{ review.guest.username|first|upper }}</span>
+                        {% endif %}
+                        <div>
+                            <p><strong>{{ review.guest.username }}</strong> <span class="rating">★ {{ review.rating }} / 5</span> <span class="muted">{{ review.created_at|date:"d.m.Y" }}</span></p>
+                            <p>{{ review.text|linebreaksbr }}</p>
+                        </div>
+                    </div>
+                    {% if review.guest == user or perms.bookings.delete_review %}
+                        <a class="btn danger small" href="{% url 'review-delete' review.pk %}">Delete review</a>
+                    {% endif %}
+                </article>
+            {% empty %}
+                <p class="muted">No reviews yet.</p>
+            {% endfor %}
+        </div>
+    </section>
 {% endblock %}

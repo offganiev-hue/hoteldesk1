@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Bill {{ booking.code }} | HotelDesk{% endblock %}
+
+{% block content %}
+    <section class="medium panel glass">
+        <h1>Bill {{ booking.code }}</h1>
+        <dl class="facts">
+            <div><dt>Guest</dt><dd>{{ booking.guest.username }}</dd></div>
+            <div><dt>Room</dt><dd>{{ booking.room.room_type.name }}, {{ booking.room.number }}</dd></div>
+            <div><dt>Dates</dt><dd>{{ booking.check_in|date:"d.m.Y" }} - {{ booking.check_out|date:"d.m.Y" }}</dd></div>
+        </dl>
+        <div class="scroll">
+            <table>
+                <tr><th>What</th><th class="number">Count</th><th class="number">Price</th><th class="number">Total</th></tr>
+                <tr>
+                    <td>Room, nights</td>
+                    <td class="number">{{ booking.nights }}</td>
+                    <td class="number">{{ booking.price_per_night|floatformat:"0g" }}</td>
+                    <td class="number">{{ room_price|floatformat:"0g" }}</td>
+                </tr>
+                {% if discount %}
+                    <tr><td>Discount 10%</td><td></td><td></td><td class="number">-{{ discount|floatformat:"0g" }}</td></tr>
+                {% endif %}
+                {% for service in services %}
+                    <tr>
+                        <td>{{ service.get_service_display }}</td>
+                        <td class="number">{{ service.quantity }}</td>
+                        <td class="number">{{ service.price|floatformat:"0g" }}</td>
+                        <td class="number">{{ service.total|floatformat:"0g" }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+        <p class="sum"><span>Room total</span> <span class="number">{{ booking.total_price|floatformat:"0g" }} so'm</span></p>
+        <p class="sum"><span>Services total</span> <span class="number">{{ services_total|floatformat:"0g" }} so'm</span></p>
+        <p class="sum total"><span>To pay</span> <span class="number">{{ to_pay|floatformat:"0g" }} so'm</span></p>
+        <div class="actions no-print">
+            <button type="button" onclick="window.print()">Print</button>
+            <a class="btn light" href="{% url 'booking-detail' booking.code %}">Back to the booking</a>
+        </div>
+    </section>
+{% endblock %}

@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 
+{% block title %}403 | HotelDesk{% endblock %}
+{% block body %}scene{% endblock %}
+
 {% block content %}
-    <h2>403</h2>
-    <p>You can't open this page.</p>
-    <a href="{% url 'home' %}">Home</a>
+    <section class="sheet panel glass">
+        <h1>403</h1>
+        <p>You can't open this page.</p>
+        <div class="actions"><a class="btn" href="{% url 'home' %}">Home</a></div>
+    </section>
 {% endblock %}

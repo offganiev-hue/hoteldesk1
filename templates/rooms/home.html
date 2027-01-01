@@ -1,57 +1,69 @@
 {% extends "base.html" %}
 
 {% block title %}Rooms | HotelDesk{% endblock %}
+{% block body %}scene{% endblock %}
 
 {% block content %}
-    <h2>Rooms</h2>
+    <section class="welcome">
+        <h1>Choose your room</h1>
+        <form class="filter panel glass" method="get">
+            <p>
+                <label for="guests">Guests</label>
+                <input type="number" name="guests" id="guests" min="1" value="{{ request.GET.guests }}">
+            </p>
+            <p>
+                <label for="max_price">Max price</label>
+                <input type="number" name="max_price" id="max_price" min="0" value="{{ request.GET.max_price }}">
+            </p>
+            <p>
+                <label for="sort">Sort</label>
+                <select name="sort" id="sort">
+                    <option value="">By name</option>
+                    <option value="cheap" {% if request.GET.sort == 'cheap' %}selected{% endif %}>Cheapest</option>
+                    <option value="expensive" {% if request.GET.sort == 'expensive' %}selected{% endif %}>Most expensive</option>
+                    <option value="best" {% if request.GET.sort == 'best' %}selected{% endif %}>Best rated</option>
+                </select>
+            </p>
+            <div class="actions">
+                <button type="submit">Show</button>
+                <a class="btn light" href="{% url 'home' %}">Clear</a>
+            </div>
+        </form>
+    </section>
 
-    <form method="get">
-        <label for="guests">Guests</label>
-        <input type="number" name="guests" id="guests" min="1" value="{{ request.GET.guests }}">
-
-        <label for="max_price">Max price</label>
-        <input type="number" name="max_price" id="max_price" min="0" value="{{ request.GET.max_price }}">
-
-        <label for="sort">Sort</label>
-        <select name="sort" id="sort">
-            <option value="">By name</option>
-            <option value="cheap" {% if request.GET.sort == 'cheap' %}selected{% endif %}>Cheapest</option>
-            <option value="expensive" {% if request.GET.sort == 'expensive' %}selected{% endif %}>Most expensive</option>
-            <option value="best" {% if request.GET.sort == 'best' %}selected{% endif %}>Best rated</option>
-        </select>
-
-        <button type="submit">Show</button>
-        <a href="{% url 'home' %}">Clear</a>
-    </form>
-
-    {% for room_type in page_obj %}
-        <article>
-            <img src="{{ room_type.photo.url }}" alt="{{ room_type.name }}" width="250">
-            <h3><a href="{% url 'roomtype-detail' room_type.slug %}">{{ room_type.name }}</a></h3>
-            <p>{{ room_type.price_per_night }} so'm per night</p>
-            <p>Guests: {{ room_type.capacity }} | Area: {{ room_type.area }} m²</p>
-            <p>Rating: {% if room_type.avg_rating %}{{ room_type.avg_rating|floatformat:1 }} / 5{% else %}no reviews{% endif %}</p>
-
-            {% if perms.rooms.change_roomtype %}
-                <a href="{% url 'roomtype-update' room_type.slug %}">Edit</a>
-            {% endif %}
-            {% if perms.rooms.delete_roomtype %}
-                <a href="{% url 'roomtype-delete' room_type.slug %}">Delete</a>
-            {% endif %}
-        </article>
-    {% empty %}
-        <p>No rooms found.</p>
-    {% endfor %}
+    {% if page_obj %}
+        <div class="grid">
+            {% for room_type in page_obj %}
+                <article class="room">
+                    <img src="{{ room_type.photo.url }}" alt="{{ room_type.name }}">
+                    {% if room_type.avg_rating %}<span class="score rating glass">★ {{ room_type.avg_rating|floatformat:1 }}</span>{% endif %}
+                    <div class="glass">
+                        <h2><a href="{% url 'roomtype-detail' room_type.slug %}">{{ room_type.name }}</a></h2>
+                        <p>{{ room_type.capacity }} guests, {{ room_type.area }} m²</p>
+                        <p class="price"><strong>{{ room_type.price_per_night|floatformat:"0g" }} so'm</strong> per night</p>
+                        {% if perms.rooms.change_roomtype or perms.rooms.delete_roomtype %}
+                            <div class="actions">
+                                {% if perms.rooms.change_roomtype %}<a class="btn light small" href="{% url 'roomtype-update' room_type.slug %}">Edit</a>{% endif %}
+                                {% if perms.rooms.delete_roomtype %}<a class="btn danger small" href="{% url 'roomtype-delete' room_type.slug %}">Delete</a>{% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty glass">No rooms found.</p>
+    {% endif %}
 
     {% if is_paginated %}
-        <p>
+        <nav class="pages glass" aria-label="Pages">
             {% if page_obj.has_previous %}
                 <a href="?page={{ page_obj.previous_page_number }}&{{ query }}">← Previous</a>
             {% endif %}
-            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
                 <a href="?page={{ page_obj.next_page_number }}&{{ query }}">Next →</a>
             {% endif %}
-        </p>
+        </nav>
     {% endif %}
 {% endblock %}

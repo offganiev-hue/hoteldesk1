@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | HotelDesk{% endblock %}
+
+{% block content %}
+    <h1>Reports</h1>
+
+    <div class="numbers">
+        <section class="panel glass">
+            <h2>Occupancy today</h2>
+            <div class="person">
+                <div class="ring" style="--value: {{ occupancy }}"><span class="figure">{{ occupancy }}%</span></div>
+                <p>{{ occupied_count }} of {{ rooms_count }} rooms</p>
+            </div>
+        </section>
+        <section class="panel glass">
+            <h2>Cancel rate</h2>
+            <div class="ring red" style="--value: {{ cancel_rate }}"><span class="figure">{{ cancel_rate }}%</span></div>
+        </section>
+        <section class="panel glass">
+            <h2>Money this month</h2>
+            <p class="figure">{{ month_money|floatformat:"0g" }} so'm</p>
+        </section>
+    </div>
+
+    <section class="panel glass">
+        <h2>Room types</h2>
+        <div class="scroll">
+            <table>
+                <tr><th>Room type</th><th class="number">Bookings</th><th class="number">Nights</th><th class="number">Money, so'm</th><th class="number">Rating</th></tr>
+                {% for room_type in room_types %}
+                    <tr>
+                        <td>{{ room_type.name }}</td>
+                        <td class="number">{{ room_type.bookings_count }}</td>
+                        <td class="number">{{ room_type.nights|default:0 }}</td>
+                        <td class="number">{{ room_type.money|default:0|floatformat:"0g" }}</td>
+                        <td class="number">{% if room_type.avg_rating %}{{ room_type.avg_rating|floatformat:1 }}{% else %}-{% endif %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">No room types yet.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+        <p class="muted">Nights and money are from checked out bookings.</p>
+    </section>
+
+    <div class="numbers">
+        <section class="panel glass">
+            <h2>Bookings by status</h2>
+            <table>
+                {% for row in statuses %}
+                    <tr><td><span class="status {{ row.status }}">{{ row.name }}</span></td><td class="number">{{ row.count }}</td></tr>
+                {% empty %}
+                    <tr><td>No bookings yet.</td></tr>
+                {% endfor %}
+            </table>
+        </section>
+        <section class="panel glass">
+            <h2>Services this month</h2>
+            <table>
+                {% for service in services %}
+                    <tr><td>{{ service.name }}</td><td class="number">{{ service.money|floatformat:"0g" }} so'm</td></tr>
+                {% empty %}
+                    <tr><td>No services this month.</td></tr>
+                {% endfor %}
+            </table>
+        </section>
+        <section class="panel glass">
+            <h2>Top 5 guests</h2>
+            <table>
+                {% for guest in top_guests %}
+                    <tr><td>{{ guest.username }}</td><td class="number">{{ guest.nights }} nights</td></tr>
+                {% empty %}
+                    <tr><td>No guests yet.</td></tr>
+                {% endfor %}
+            </table>
+        </section>
+    </div>
+{% endblock %}

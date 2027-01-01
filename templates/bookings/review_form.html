@@ -3,10 +3,13 @@
 {% block title %}Write a review | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>Write a review</h2>
-    <form method="post">
+    <h1>Write a review</h1>
+    <form class="medium panel glass" method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Send</button>
+        <div class="actions">
+            <button type="submit">Send</button>
+            <a class="btn light" href="{% url 'my-bookings' %}">Back</a>
+        </div>
     </form>
 {% endblock %}

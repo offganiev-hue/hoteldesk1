@@ -3,70 +3,82 @@
 {% block title %}Trash | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>Trash</h2>
-    <p>
-        <a href="?tab=roomtypes">Room types</a> |
-        <a href="?tab=rooms">Rooms</a> |
-        <a href="?tab=reviews">Reviews</a>
-    </p>
+    <h1>Trash</h1>
+    <nav class="tabs glass" aria-label="Lists">
+        <a href="?tab=roomtypes" {% if tab == 'roomtypes' %}aria-current="page"{% endif %}>Room types</a>
+        <a href="?tab=rooms" {% if tab == 'rooms' %}aria-current="page"{% endif %}>Rooms</a>
+        <a href="?tab=reviews" {% if tab == 'reviews' %}aria-current="page"{% endif %}>Reviews</a>
+    </nav>
 
-    {% for item in page_obj %}
-        <article>
-            {% if tab == 'rooms' %}
-                <p>Room {{ item.number }}, {{ item.room_type.name }}. Deleted at {{ item.deleted_at|date:"d.m.Y H:i" }}</p>
-                {% if item.room_type.is_deleted %}
-                    Restore the room type first.
-                {% else %}
-                <form method="post" action="{% url 'room-restore' item.pk %}">
-                    {% csrf_token %}
-                    <button type="submit">Restore</button>
-                </form>
-                {% endif %}
-                {% if user.is_superuser %}
-                    <form method="post" action="{% url 'delete-forever' 'room' item.pk %}" onsubmit="return confirm('Delete forever?')">
-                        {% csrf_token %}
-                        <button type="submit">Delete forever</button>
-                    </form>
-                {% endif %}
-            {% elif tab == 'reviews' %}
-                <p>{{ item.guest.username }} about {{ item.room_type.name }}, {{ item.rating }} / 5: {{ item.text|truncatewords:15 }}. Deleted at {{ item.deleted_at|date:"d.m.Y H:i" }}</p>
-                <form method="post" action="{% url 'review-restore' item.pk %}">
-                    {% csrf_token %}
-                    <button type="submit">Restore</button>
-                </form>
-                {% if user.is_superuser %}
-                    <form method="post" action="{% url 'delete-forever' 'review' item.pk %}" onsubmit="return confirm('Delete forever?')">
-                        {% csrf_token %}
-                        <button type="submit">Delete forever</button>
-                    </form>
-                {% endif %}
-            {% else %}
-                <p>{{ item.name }}. Deleted at {{ item.deleted_at|date:"d.m.Y H:i" }}</p>
-                <form method="post" action="{% url 'roomtype-restore' item.pk %}">
-                    {% csrf_token %}
-                    <button type="submit">Restore</button>
-                </form>
-                {% if user.is_superuser %}
-                    <form method="post" action="{% url 'delete-forever' 'roomtype' item.pk %}" onsubmit="return confirm('Delete forever?')">
-                        {% csrf_token %}
-                        <button type="submit">Delete forever</button>
-                    </form>
-                {% endif %}
-            {% endif %}
-        </article>
-    {% empty %}
-        <p>Nothing here.</p>
-    {% endfor %}
+    {% if page_obj %}
+        <section class="panel glass">
+            <div class="rows">
+                {% for item in page_obj %}
+                    <div class="row">
+                        {% if tab == 'rooms' %}
+                            <p><strong>Room {{ item.number }}</strong>, {{ item.room_type.name }}<br><span class="muted">Deleted at {{ item.deleted_at|date:"d.m.Y H:i" }}</span></p>
+                            <div class="actions">
+                                {% if item.room_type.is_deleted %}
+                                    <span class="muted">Restore the room type first.</span>
+                                {% else %}
+                                <form method="post" action="{% url 'room-restore' item.pk %}">
+                                    {% csrf_token %}
+                                    <button class="light small" type="submit">Restore</button>
+                                </form>
+                                {% endif %}
+                                {% if user.is_superuser %}
+                                    <form method="post" action="{% url 'delete-forever' 'room' item.pk %}" onsubmit="return confirm('Delete forever?')">
+                                        {% csrf_token %}
+                                        <button class="danger small" type="submit">Delete forever</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        {% elif tab == 'reviews' %}
+                            <p><strong>{{ item.guest.username }}</strong> about {{ item.room_type.name }}, {{ item.rating }} / 5: {{ item.text|truncatewords:15 }}<br><span class="muted">Deleted at {{ item.deleted_at|date:"d.m.Y H:i" }}</span></p>
+                            <div class="actions">
+                                <form method="post" action="{% url 'review-restore' item.pk %}">
+                                    {% csrf_token %}
+                                    <button class="light small" type="submit">Restore</button>
+                                </form>
+                                {% if user.is_superuser %}
+                                    <form method="post" action="{% url 'delete-forever' 'review' item.pk %}" onsubmit="return confirm('Delete forever?')">
+                                        {% csrf_token %}
+                                        <button class="danger small" type="submit">Delete forever</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <p><strong>{{ item.name }}</strong><br><span class="muted">Deleted at {{ item.deleted_at|date:"d.m.Y H:i" }}</span></p>
+                            <div class="actions">
+                                <form method="post" action="{% url 'roomtype-restore' item.pk %}">
+                                    {% csrf_token %}
+                                    <button class="light small" type="submit">Restore</button>
+                                </form>
+                                {% if user.is_superuser %}
+                                    <form method="post" action="{% url 'delete-forever' 'roomtype' item.pk %}" onsubmit="return confirm('Delete forever?')">
+                                        {% csrf_token %}
+                                        <button class="danger small" type="submit">Delete forever</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% else %}
+        <p class="empty glass">Nothing here.</p>
+    {% endif %}
 
     {% if is_paginated %}
-        <p>
+        <nav class="pages glass" aria-label="Pages">
             {% if page_obj.has_previous %}
                 <a href="?page={{ page_obj.previous_page_number }}&tab={{ tab|urlencode }}">← Previous</a>
             {% endif %}
-            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
                 <a href="?page={{ page_obj.next_page_number }}&tab={{ tab|urlencode }}">Next →</a>
             {% endif %}
-        </p>
+        </nav>
     {% endif %}
 {% endblock %}

@@ -3,33 +3,44 @@
 {% block title %}My bookings | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>My bookings</h2>
-    <p>
-        {% if tab == 'upcoming' %}<strong>Upcoming</strong>{% else %}<a href="?tab=upcoming">Upcoming</a>{% endif %} |
-        {% if tab == 'past' %}<strong>Past</strong>{% else %}<a href="?tab=past">Past</a>{% endif %} |
-        {% if tab == 'cancelled' %}<strong>Cancelled</strong>{% else %}<a href="?tab=cancelled">Cancelled</a>{% endif %}
-    </p>
+    <h1>My bookings</h1>
+    <nav class="tabs glass" aria-label="Lists">
+        <a href="?tab=upcoming" {% if tab == 'upcoming' %}aria-current="page"{% endif %}>Upcoming</a>
+        <a href="?tab=past" {% if tab == 'past' %}aria-current="page"{% endif %}>Past</a>
+        <a href="?tab=cancelled" {% if tab == 'cancelled' %}aria-current="page"{% endif %}>Cancelled</a>
+    </nav>
 
-    {% for booking in page_obj %}
-        <p>
-            <a href="{% url 'booking-detail' booking.code %}">{{ booking.code }}</a>:
-            {{ booking.room.room_type.name }}, room {{ booking.room.number }},
-            {{ booking.check_in|date:"d.m.Y" }} - {{ booking.check_out|date:"d.m.Y" }},
-            {{ booking.total_price }} so'm, {{ booking.get_status_display }}
-        </p>
-    {% empty %}
-        <p>No bookings here.</p>
-    {% endfor %}
+    {% if page_obj %}
+        <section class="panel glass">
+            <div class="rows">
+                {% for booking in page_obj %}
+                    <div class="row">
+                        <div class="booking">
+                            <span class="door">{{ booking.room.number }}</span>
+                            <div>
+                                <a href="{% url 'booking-detail' booking.code %}">{{ booking.code }}</a>
+                                <p class="muted">{{ booking.room.room_type.name }}, {{ booking.check_in|date:"d.m.Y" }} - {{ booking.check_out|date:"d.m.Y" }}</p>
+                            </div>
+                        </div>
+                        <strong class="number">{{ booking.total_price|floatformat:"0g" }} so'm</strong>
+                        <span class="status {{ booking.status }}">{{ booking.get_status_display }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% else %}
+        <p class="empty glass">No bookings here.</p>
+    {% endif %}
 
     {% if is_paginated %}
-        <p>
+        <nav class="pages glass" aria-label="Pages">
             {% if page_obj.has_previous %}
                 <a href="?page={{ page_obj.previous_page_number }}&tab={{ tab|urlencode }}">← Previous</a>
             {% endif %}
-            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
             {% if page_obj.has_next %}
                 <a href="?page={{ page_obj.next_page_number }}&tab={{ tab|urlencode }}">Next →</a>
             {% endif %}
-        </p>
+        </nav>
     {% endif %}
 {% endblock %}

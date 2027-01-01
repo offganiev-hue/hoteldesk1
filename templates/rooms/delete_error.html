@@ -3,7 +3,9 @@
 {% block title %}Can't delete | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>You can't delete "{{ item }}" forever</h2>
-    <p>It still has rooms or bookings.</p>
-    <a href="{% url 'trash' %}">Back to the trash</a>
+    <section class="medium panel glass">
+        <h1>You can't delete "{{ item }}" forever</h1>
+        <p>It still has rooms or bookings.</p>
+        <div class="actions"><a class="btn" href="{% url 'trash' %}">Back to the trash</a></div>
+    </section>
 {% endblock %}

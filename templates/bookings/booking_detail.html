@@ -3,29 +3,72 @@
 {% block title %}{{ booking.code }} | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>Booking {{ booking.code }}</h2>
-    <p>Status: <span class="status {{ booking.status }}">{{ booking.get_status_display }}</span></p>
-    <p>Guest: {{ booking.guest.username }}</p>
-    <p>Room: {{ booking.room.room_type.name }}, number {{ booking.room.number }}</p>
-    <p>Dates: {{ booking.check_in|date:"d.m.Y" }} - {{ booking.check_out|date:"d.m.Y" }}</p>
-    <p>Nights: {{ booking.nights }}</p>
-    <p>Guests: {{ booking.guests }}</p>
-    <p>Price per night: {{ booking.price_per_night }} so'm</p>
-    {% if discount %}
-        <p>Discount: -{{ discount }} so'm</p>
-    {% endif %}
-    <p><strong>Total: {{ booking.total_price }} so'm</strong></p>
-    <p>Note: {{ booking.note|default:"-" }}</p>
+    <h1>Booking {{ booking.code }}</h1>
 
-    {% for status, text in buttons.items %}
-        <form method="post" action="{% url 'booking-status' booking.code %}">
-            {% csrf_token %}
-            <input type="hidden" name="status" value="{{ status }}">
-            <button type="submit">{{ text }}</button>
-        </form>
-    {% endfor %}
+    <div class="split">
+        <section class="pass glass">
+            <div class="pass-top">
+                <p>Room <strong>{{ booking.room.number }}</strong></p>
+                <span class="status {{ booking.status }}">{{ booking.get_status_display }}</span>
+            </div>
+            <div class="pass-body">
+                <dl class="facts">
+                    <div><dt>Room type</dt><dd>{{ booking.room.room_type.name }}</dd></div>
+                    <div><dt>Guest</dt><dd>{{ booking.guest.username }}</dd></div>
+                    <div><dt>Check-in</dt><dd>{{ booking.check_in|date:"d.m.Y" }}</dd></div>
+                    <div><dt>Check-out</dt><dd>{{ booking.check_out|date:"d.m.Y" }}</dd></div>
+                    <div><dt>Nights</dt><dd>{{ booking.nights }}</dd></div>
+                    <div><dt>Guests</dt><dd>{{ booking.guests }}</dd></div>
+                    <div><dt>Price per night</dt><dd>{{ booking.price_per_night|floatformat:"0g" }} so'm</dd></div>
+                    {% if discount %}<div><dt>Discount</dt><dd>-{{ discount|floatformat:"0g" }} so'm</dd></div>{% endif %}
+                    <div><dt>Note</dt><dd>{{ booking.note|default:"-" }}</dd></div>
+                </dl>
+                <p class="sum total"><span>Total</span> <span class="number">{{ booking.total_price|floatformat:"0g" }} so'm</span></p>
+                <div class="actions">
+                    {% for status, text in buttons.items %}
+                        <form method="post" action="{% url 'booking-status' booking.code %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="{{ status }}">
+                            <button {% if status == 'cancelled' %}class="danger"{% endif %} type="submit">{{ text }}</button>
+                        </form>
+                    {% endfor %}
+                    {% if booking.status == 'checked_in' or booking.status == 'checked_out' %}
+                        <a class="btn light" href="{% url 'booking-bill' booking.code %}">Bill</a>
+                    {% endif %}
+                    {% if can_review %}
+                        <a class="btn" href="{% url 'review-create' booking.room.room_type.slug %}">⭐ Write a review</a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
 
-    {% if can_review %}
-        <p><a href="{% url 'review-create' booking.room.room_type.slug %}">⭐ Write a review</a></p>
-    {% endif %}
+        <section class="panel glass">
+            <h2>Services</h2>
+            <div class="rows">
+                {% for service in services %}
+                    <div class="row">
+                        <p><strong>{{ service.get_service_display }}</strong><br>{{ service.quantity }} × {{ service.price|floatformat:"0g" }} = {{ service.total|floatformat:"0g" }} so'm</p>
+                        {% if booking.status == 'checked_in' and perms.bookings.delete_serviceorder %}
+                            <form method="post" action="{% url 'service-delete' service.pk %}">
+                                {% csrf_token %}
+                                <button class="danger small" type="submit">Remove</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <p class="muted">No services.</p>
+                {% endfor %}
+            </div>
+            <p class="sum"><span>Services total</span> <strong class="number">{{ services_total|floatformat:"0g" }} so'm</strong></p>
+
+            {% if booking.status == 'checked_in' and perms.bookings.add_serviceorder %}
+                <h3>Add a service</h3>
+                <form class="fields" method="post" action="{% url 'service-add' booking.code %}">
+                    {% csrf_token %}
+                    {{ service_form.as_p }}
+                    <button type="submit">Add</button>
+                </form>
+            {% endif %}
+        </section>
+    </div>
 {% endblock %}

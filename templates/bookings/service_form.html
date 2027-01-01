@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Add a service | HotelDesk{% endblock %}
+
+{% block content %}
+    <h1>Add a service to {{ booking.code }}</h1>
+    <form class="medium panel glass" method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions">
+            <button type="submit">Add</button>
+            <a class="btn light" href="{% url 'booking-detail' booking.code %}">Back</a>
+        </div>
+    </form>
+{% endblock %}

@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 
 {% block title %}Register | HotelDesk{% endblock %}
+{% block body %}scene{% endblock %}
 
 {% block content %}
-    <h2>Register</h2>
-    <form method="post">
+    <form class="sheet panel glass" method="post">
+        <h1>Register</h1>
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit">Register</button>

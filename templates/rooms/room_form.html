@@ -3,11 +3,13 @@
 {% block title %}Room | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>{% if object %}Edit room {{ object.number }}{% else %}New room{% endif %}</h2>
-    <form method="post">
+    <h1>{% if object %}Edit room {{ object.number }}{% else %}New room{% endif %}</h1>
+    <form class="medium panel glass" method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit">Save</button>
+        <div class="actions">
+            <button type="submit">Save</button>
+            <a class="btn light" href="{% url 'room-board' %}">Cancel</a>
+        </div>
     </form>
-    <a href="{% url 'room-board' %}">Cancel</a>
 {% endblock %}

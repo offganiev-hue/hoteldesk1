@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from .models import Booking, Review
+from .models import Booking, Review, ServiceOrder
 
 
 class BookingForm(forms.ModelForm):
@@ -38,3 +38,15 @@ class ReviewForm(forms.ModelForm):
         if len(text) < 10:
             raise forms.ValidationError('The review must have at least 10 characters.')
         return text
+
+
+class ServiceOrderForm(forms.ModelForm):
+    class Meta:
+        model = ServiceOrder
+        fields = ['service', 'quantity']
+
+    def clean_quantity(self):
+        quantity = self.cleaned_data['quantity']
+        if quantity < 1 or quantity > 10:
+            raise forms.ValidationError('The quantity must be between 1 and 10.')
+        return quantity

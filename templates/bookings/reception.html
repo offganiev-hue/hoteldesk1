@@ -3,61 +3,89 @@
 {% block title %}Reception | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>Reception</h2>
+    <h1>Reception</h1>
 
-    <h3>Arrivals today</h3>
-    {% for booking in arrivals %}
-        {% include "bookings/booking_row.html" %}
-        {% if perms.bookings.check_in_guest %}
-            <form method="post" action="{% url 'booking-status' booking.code %}">
-                {% csrf_token %}
-                <input type="hidden" name="status" value="checked_in">
-                <button type="submit">Check in</button>
-            </form>
-        {% endif %}
-    {% empty %}
-        <p>No arrivals today.</p>
-    {% endfor %}
+    <section class="panel glass">
+        <h2>Arrivals today</h2>
+        <div class="rows">
+            {% for booking in arrivals %}
+                <div class="row">
+                    {% include "bookings/booking_row.html" %}
+                    {% if perms.bookings.check_in_guest %}
+                        <div class="actions">
+                            <form method="post" action="{% url 'booking-status' booking.code %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="checked_in">
+                                <button class="small" type="submit">Check in</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="muted">No arrivals today.</p>
+            {% endfor %}
+        </div>
+    </section>
 
-    <h3>Departures today</h3>
-    {% for booking in departures %}
-        {% include "bookings/booking_row.html" %}
-        {% if perms.bookings.check_in_guest %}
-            <form method="post" action="{% url 'booking-status' booking.code %}">
-                {% csrf_token %}
-                <input type="hidden" name="status" value="checked_out">
-                <button type="submit">Check out</button>
-            </form>
-        {% endif %}
-    {% empty %}
-        <p>No departures today.</p>
-    {% endfor %}
+    <section class="panel glass">
+        <h2>Departures today</h2>
+        <div class="rows">
+            {% for booking in departures %}
+                <div class="row">
+                    {% include "bookings/booking_row.html" %}
+                    {% if perms.bookings.check_in_guest %}
+                        <div class="actions">
+                            <form method="post" action="{% url 'booking-status' booking.code %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="checked_out">
+                                <button class="small" type="submit">Check out</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="muted">No departures today.</p>
+            {% endfor %}
+        </div>
+    </section>
 
-    <h3>In the hotel now</h3>
-    {% for booking in in_hotel %}
-        {% include "bookings/booking_row.html" %}
-    {% empty %}
-        <p>The hotel is empty.</p>
-    {% endfor %}
+    <section class="panel glass">
+        <h2>In the hotel now</h2>
+        <div class="rows">
+            {% for booking in in_hotel %}
+                <div class="row">
+                    {% include "bookings/booking_row.html" %}
+                </div>
+            {% empty %}
+                <p class="muted">The hotel is empty.</p>
+            {% endfor %}
+        </div>
+    </section>
 
-    <h3>Waiting</h3>
-    {% for booking in waiting %}
-        {% include "bookings/booking_row.html" %}
-        {% if perms.bookings.change_booking %}
-            <form method="post" action="{% url 'booking-status' booking.code %}">
-                {% csrf_token %}
-                <input type="hidden" name="status" value="confirmed">
-                <button type="submit">Confirm</button>
-            </form>
-        {% endif %}
-        {% if perms.bookings.change_booking %}
-            <form method="post" action="{% url 'booking-status' booking.code %}">
-                {% csrf_token %}
-                <input type="hidden" name="status" value="cancelled">
-                <button type="submit">Reject</button>
-            </form>
-        {% endif %}
-    {% empty %}
-        <p>No new bookings.</p>
-    {% endfor %}
+    <section class="panel glass">
+        <h2>Waiting</h2>
+        <div class="rows">
+            {% for booking in waiting %}
+                <div class="row">
+                    {% include "bookings/booking_row.html" %}
+                    {% if perms.bookings.change_booking %}
+                        <div class="actions">
+                            <form method="post" action="{% url 'booking-status' booking.code %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="confirmed">
+                                <button class="small" type="submit">Confirm</button>
+                            </form>
+                            <form method="post" action="{% url 'booking-status' booking.code %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="cancelled">
+                                <button class="small danger" type="submit">Reject</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="muted">No new bookings.</p>
+            {% endfor %}
+        </div>
+    </section>
 {% endblock %}

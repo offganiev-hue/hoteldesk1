@@ -3,11 +3,13 @@
 {% block title %}Delete room type | HotelDesk{% endblock %}
 
 {% block content %}
-    <h2>Delete {{ object.name }}?</h2>
-    <form method="post">
+    <form class="medium panel glass" method="post">
+        <h1>Delete {{ object.name }}?</h1>
         {% csrf_token %}
         {{ form.non_field_errors }}
-        <button type="submit">Delete</button>
+        <div class="actions">
+            <button class="danger" type="submit">Delete</button>
+            <a class="btn light" href="{% url 'home' %}">Cancel</a>
+        </div>
     </form>
-    <a href="{% url 'home' %}">Cancel</a>
 {% endblock %}
