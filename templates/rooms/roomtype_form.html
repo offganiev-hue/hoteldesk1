@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Room type | HotelDesk{% endblock %}
+
+{% block content %}
+    <h2>{% if object %}Edit {{ object.name }}{% else %}New room type{% endif %}</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Save</button>
+    </form>
+    <a href="{% url 'home' %}">Cancel</a>
+{% endblock %}

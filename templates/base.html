@@ -12,6 +12,9 @@
             <p>Username: {{ user.username }}</p>
             <a href="{% url 'profile' %}">Profile</a>
             <a href="{% url 'my-permissions' %}">My permissions</a>
+            {% if perms.rooms.add_roomtype %}
+                <a href="{% url 'roomtype-create' %}">+ Room type</a>
+            {% endif %}
             <form action="{% url 'logout' %}" method="post">
                 {% csrf_token %}
                 <button type="submit">Logout</button>

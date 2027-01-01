@@ -25,4 +25,5 @@ urlpatterns = [
     path('', HomeView.as_view(), name='home'),
     path('admin/', admin.site.urls),
     path('', include('accounts.urls')),
+    path('', include('rooms.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
